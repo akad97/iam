@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz — Bases de données | 2ème année Licence Informatique</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d14;
+    --surface: #16161f;
+    --surface2: #1e1e2c;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0eff8;
+    --muted: #8888a8;
+    --hint: #555570;
+    --purple: #7c6ff7;
+    --purple-light: #a59cff;
+    --purple-dim: rgba(124,111,247,0.12);
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.1);
+    --red: #f06060;
+    --red-dim: rgba(240,96,96,0.1);
+    --amber: #f0a530;
+    --teal: #38c4c4;
+    --pink: #e06baa;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Background decoration */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(124,111,247,0.08) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple-light);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .header p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--hint);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 3px;
+    background: linear-gradient(90deg, var(--purple), var(--teal));
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Section tabs */
+  .section-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+  .section-tab {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    border: 1px solid transparent;
+    cursor: default;
+    transition: all 0.2s;
+  }
+  .tab-sgbd   { background: rgba(124,111,247,0.1); color: var(--purple-light); border-color: rgba(124,111,247,0.25); }
+  .tab-merise { background: rgba(62,207,142,0.08); color: var(--green); border-color: rgba(62,207,142,0.2); }
+  .tab-uml    { background: rgba(240,165,48,0.08); color: var(--amber); border-color: rgba(240,165,48,0.2); }
+  .tab-sql    { background: rgba(56,196,196,0.08); color: var(--teal); border-color: rgba(56,196,196,0.2); }
+  .tab-active { opacity: 1; }
+  .tab-inactive { opacity: 0.35; }
+
+  /* Question card */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    animation: fadeUp 0.4s ease both;
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .q-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    color: var(--hint);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .q-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+  }
+  .q-type-badge {
+    font-size: 10px;
+    color: var(--hint);
+    margin-left: auto;
+  }
+  .q-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    width: 100%;
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--border2);
+    background: #22223a;
+    transform: translateX(2px);
+  }
+  .option:disabled { cursor: default; }
+  .option.selected { border-color: var(--purple); background: var(--purple-dim); }
+  .option.correct  { border-color: var(--green); background: var(--green-dim); }
+  .option.wrong    { border-color: var(--red); background: var(--red-dim); }
+
+  .option-letter {
+    width: 24px; height: 24px; min-width: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .option.selected .option-letter { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .option.correct  .option-letter { background: var(--green); border-color: var(--green); color: #0d0d14; }
+  .option.wrong    .option-letter { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeUp 0.3s ease both;
+  }
+  .feedback.correct { background: var(--green-dim); color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+  .feedback.wrong   { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(240,96,96,0.2); }
+  .feedback-icon { font-size: 16px; }
+
+  /* Textarea */
+  .open-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 90px;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+  .open-textarea:focus { outline: none; border-color: var(--purple); }
+  .open-textarea::placeholder { color: var(--hint); }
+
+  /* Nav */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 1rem;
+    animation: fadeUp 0.4s 0.1s ease both;
+  }
+  .btn {
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+  }
+  .btn:hover:not(:disabled) { background: var(--surface2); color: var(--text); }
+  .btn:disabled { opacity: 0.25; cursor: default; }
+  .btn.primary {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #fff;
+  }
+  .btn.primary:hover:not(:disabled) { background: #9187ff; }
+  .btn.primary:active { transform: scale(0.97); }
+  .nav-center { font-size: 12px; color: var(--hint); font-family: 'Syne', sans-serif; }
+
+  /* Score */
+  .score-wrap { animation: fadeUp 0.5s ease both; }
+  .score-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+  .score-ring {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    border: 3px solid var(--surface2);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+  .score-ring svg {
+    position: absolute; top: -3px; left: -3px;
+    width: 116px; height: 116px;
+    transform: rotate(-90deg);
+  }
+  .score-ring circle {
+    fill: none; stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-bg { stroke: var(--surface2); }
+  .ring-fill { stroke: url(#grad); }
+  .score-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px; font-weight: 700;
+    color: var(--text);
+    position: relative; z-index: 1;
+  }
+  .score-denom { font-size: 14px; color: var(--muted); position: relative; z-index: 1; }
+  .score-msg {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .score-sub { font-size: 14px; color: var(--muted); }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .score-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .score-block-label { font-size: 11px; color: var(--hint); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .score-block-val { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .score-block-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 1.5rem 1rem 3rem; }
+    .question-card { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-eyebrow">2ème année · Licence Informatique</div>
+    <h1>Bases de données</h1>
+    <p>SGBD · Merise · UML — 18 questions</p>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="prog-label">Question 1 / 20</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress" style="width:5%"></div></div>
+  </div>
+  <div class="section-tabs" id="section-tabs"></div>
+  <div id="quiz-body"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7c6ff7"/>
+      <stop offset="100%" style="stop-color:#38c4c4"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<script>
+const Q = [
+  { s:"SGBD", q:"Qu'est-ce qu'un SGBD ?", type:"qcm", opts:["Un langage de programmation","Un logiciel permettant de créer et gérer des bases de données","Un protocole réseau","Un système d'exploitation"], ans:1 },
+  { s:"SGBD", q:"Quelle propriété ACID garantit qu'une transaction est entièrement exécutée ou pas du tout ?", type:"qcm", opts:["Cohérence","Isolation","Atomicité","Durabilité"], ans:2 },
+  { s:"SGBD", q:"Lequel de ces SGBD est de type NoSQL ?", type:"qcm", opts:["MySQL","PostgreSQL","MongoDB","Oracle"], ans:2 },
+  { s:"SGBD", q:"Une clé étrangère permet de :", type:"qcm", opts:["Chiffrer les données d'une table","Créer un lien entre deux tables en référençant une clé primaire","Identifier uniquement chaque ligne d'une table","Indexer automatiquement une colonne"], ans:1 },
+  { s:"SGBD", q:"Quelle commande SQL permet d'extraire des données d'une table ?", type:"qcm", opts:["INSERT","UPDATE","DELETE","SELECT"], ans:3 },
+  { s:"SGBD", q:"Expliquez la différence entre une clé primaire et une clé unique.", type:"open" },
+  { s:"Merise", q:"Merise est :", type:"qcm", opts:["Un SGBD open source","Un langage de programmation","Une méthode d'analyse et de conception des systèmes d'information","Un protocole réseau"], ans:2 },
+  { s:"Merise", q:"Dans le MCD, la cardinalité (1,N) signifie :", type:"qcm", opts:["Une entité liée à exactement une autre","Une entité pouvant être liée à plusieurs occurrences de l'autre","Une relation plusieurs-à-plusieurs","Une relation optionnelle"], ans:1 },
+  { s:"Merise", q:"Comment traduit-on une association (N,N) lors du passage MCD → MLD ?", type:"qcm", opts:["On la supprime","On fusionne les deux entités","On crée une table intermédiaire","On ajoute un attribut dans l'une des tables"], ans:2 },
+  { s:"Merise", q:"Le MLD (Modèle Logique des Données) est destiné à :", type:"qcm", opts:["Modéliser les traitements métier","Décrire la structure des données en termes de tables et de clés","Représenter les flux d'information","Décrire les interfaces utilisateur"], ans:1 },
+  { s:"Merise", q:"Quel modèle Merise décrit les traitements indépendamment des choix techniques ?", type:"qcm", opts:["MLD","MPD","MCT (Modèle Conceptuel des Traitements)","MCD"], ans:2 },
+  { s:"Merise", q:"Décrivez les étapes du passage du MCD au MPD (Modèle Physique des Données).", type:"open" },
+  { s:"UML", q:"UML signifie :", type:"qcm", opts:["Universal Modeling Language","Unified Modeling Language","Unified Method Logic","Universal Method Library"], ans:1 },
+  { s:"UML", q:"Quel diagramme UML est le plus utilisé pour modéliser la structure d'une base de données ?", type:"qcm", opts:["Diagramme de séquence","Diagramme de cas d'utilisation","Diagramme de classes","Diagramme d'activité"], ans:2 },
+  { s:"UML", q:"La multiplicité 0..* en UML signifie :", type:"qcm", opts:["Exactement un","Au moins un","Zéro ou plusieurs","Un ou plusieurs"], ans:2 },
+  { s:"UML", q:"En UML, l'héritage entre deux classes se représente par :", type:"qcm", opts:["Un losange plein","Une flèche pleine avec triangle vide pointant vers la classe mère","Une ligne pointillée","Un losange vide"], ans:1 },
+  { s:"UML", q:"Quelle est la différence entre une agrégation et une composition en UML ?", type:"open" },
+  { s:"UML", q:"La principale différence entre un diagramme de classes UML et un MCD Merise est :", type:"qcm", opts:["L'UML ne supporte pas les associations","Le MCD ne peut pas représenter l'héritage, l'UML le permet","Le MCD est utilisé pour les bases NoSQL uniquement","Il n'y a aucune différence"], ans:1 },
+];
+
+const SECTIONS = ["SGBD","Merise","UML"];
+const BADGES = { SGBD:"tab-sgbd", Merise:"tab-merise", UML:"tab-uml" };
+const COLORS = { SGBD:"#a59cff", Merise:"#3ecf8e", UML:"#f0a530" };
+const LETTERS = ['A','B','C','D'];
+
+let cur = 0, answers = Array(Q.length).fill(null), submitted = Array(Q.length).fill(false), score = 0, done = false;
+
+function renderTabs() {
+  const el = document.getElementById('section-tabs');
+  const curSec = Q[cur]?.s;
+  el.innerHTML = SECTIONS.map(s =>
+    `<span class="section-tab ${BADGES[s]} ${s===curSec?'tab-active':'tab-inactive'}">${s}</span>`
+  ).join('');
+}
+
+function updateProgress() {
+  const pct = Math.round(((cur+1)/Q.length)*100);
+  document.getElementById('progress').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = `Question ${cur+1} / ${Q.length}`;
+  document.getElementById('prog-pct').textContent = pct+'%';
+}
+
+function render() {
+  updateProgress();
+  renderTabs();
+  if (done) { renderScore(); return; }
+  const q = Q[cur];
+  const isLast = cur === Q.length-1;
+  let inner = '';
+
+  if (q.type==='qcm') {
+    inner = '<div class="options">'+q.opts.map((o,i)=>{
+      let cls = 'option';
+      if(submitted[cur]){ if(i===q.ans) cls+=' correct'; else if(answers[cur]===i) cls+=' wrong'; }
+      else if(answers[cur]===i) cls+=' selected';
+      return `<button class="${cls}" onclick="pick(${i})" ${submitted[cur]?'disabled':''}><span class="option-letter">${LETTERS[i]}</span>${o}</button>`;
+    }).join('')+'</div>';
+    if(submitted[cur]){
+      const ok = answers[cur]===q.ans;
+      inner += `<div class="feedback ${ok?'correct':'wrong'}"><span class="feedback-icon">${ok?'✓':'✗'}</span>${ok?'Bonne réponse !':'Bonne réponse : '+q.opts[q.ans]}</div>`;
+    }
+  } else {
+    inner = `<textarea class="open-textarea" id="ota" placeholder="Rédigez votre réponse ici…">${answers[cur]||''}</textarea>`;
+  }
+
+  document.getElementById('quiz-body').innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-num">Q${cur+1}</span>
+        <span class="q-badge tab-${q.s.toLowerCase()}" style="background:${COLORS[q.s]}18;color:${COLORS[q.s]};border:1px solid ${COLORS[q.s]}33">${q.s}</span>
+        <span class="q-type-badge">${q.type==='qcm'?'QCM':'Question ouverte'}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      ${inner}
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="prev()" ${cur===0?'disabled':''}>← Retour</button>
+      <span class="nav-center">${cur+1} / ${Q.length}</span>
+      ${q.type==='qcm'&&!submitted[cur]
+        ? `<button class="btn primary" onclick="validateQCM()" ${answers[cur]===null?'disabled':''}>Valider</button>`
+        : q.type==='open'
+          ? `<button class="btn primary" onclick="saveOpen()">${isLast?'Voir le score':'Suivant →'}</button>`
+          : `<button class="btn primary" onclick="next()">${isLast?'Voir le score':'Suivant →'}</button>`
+      }
+    </div>`;
+}
+
+function pick(i){ if(submitted[cur]) return; answers[cur]=i; render(); }
+
+function validateQCM(){
+  if(answers[cur]===null) return;
+  submitted[cur]=true;
+  if(answers[cur]===Q[cur].ans) score++;
+  render();
+}
+
+function saveOpen(){
+  const ta=document.getElementById('ota');
+  if(ta) answers[cur]=ta.value;
+  submitted[cur]=true;
+  if(cur===Q.length-1){ done=true; render(); return; }
+  cur++; render();
+}
+
+function next(){
+  if(cur===Q.length-1){ done=true; render(); return; }
+  cur++; render();
+}
+function prev(){ if(cur>0){ cur--; render(); } }
+
+function calcSec(s){
+  const qs=Q.filter(q=>q.s===s&&q.type==='qcm');
+  const sc=qs.filter(q=>{ const i=Q.indexOf(q); return answers[i]===q.ans; }).length;
+  return {sc,tot:qs.length};
+}
+
+function renderScore(){
+  document.getElementById('section-tabs').innerHTML='';
+  document.getElementById('progress').style.width='100%';
+  document.getElementById('prog-label').textContent='Terminé !';
+  document.getElementById('prog-pct').textContent='100%';
+  const qcmTotal=Q.filter(q=>q.type==='qcm').length;
+  const pct=Math.round((score/qcmTotal)*100);
+  const msg=pct>=80?'Excellent travail !':pct>=60?'Bon travail, continuez !':pct>=40?'Des lacunes à combler.':'À revoir sérieusement.';
+  const sub=pct>=80?'Vous maîtrisez bien les bases de données.':pct>=60?'Quelques points à consolider.':'Reprenez les cours et réessayez.';
+  const circ=Math.PI*2*52;
+  const offset=circ*(1-pct/100);
+
+  const secRows=SECTIONS.filter(s=>Q.some(q=>q.s===s&&q.type==='qcm')).map(s=>{
+    const {sc,tot}=calcSec(s);
+    const spct=tot>0?Math.round((sc/tot)*100):0;
+    return `<div class="score-block">
+      <div class="score-block-label" style="color:${COLORS[s]}">${s}</div>
+      <div class="score-block-val">${sc}<span style="font-size:14px;color:var(--hint)">/${tot}</span></div>
+      <div class="score-block-sub">${spct}% de réussite</div>
+    </div>`;
+  }).join('');
+
+  const openCount=Q.filter(q=>q.type==='open'&&answers[Q.indexOf(q)]).length;
+
+  document.getElementById('quiz-body').innerHTML=`
+    <div class="score-wrap">
+      <div class="score-hero">
+        <div class="score-ring">
+          <svg viewBox="0 0 116 116"><circle class="ring-bg" cx="58" cy="58" r="52" stroke-dasharray="${circ}" stroke-dashoffset="0"/><circle class="ring-fill" cx="58" cy="58" r="52" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" id="ring-anim"/></svg>
+          <div class="score-big">${pct}%</div>
+          <div class="score-denom">${score}/${qcmTotal}</div>
+        </div>
+        <div class="score-msg">${msg}</div>
+        <div class="score-sub">${sub}</div>
+      </div>
+      <div class="score-grid">
+        ${secRows}
+        <div class="score-block">
+          <div class="score-block-label" style="color:var(--teal)">Questions ouvertes</div>
+          <div class="score-block-val">${openCount}<span style="font-size:14px;color:var(--hint)">/${Q.filter(q=>q.type==='open').length}</span></div>
+          <div class="score-block-sub">réponses saisies</div>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <button class="btn primary" onclick="restart()" style="padding:12px 32px;font-size:15px;">Recommencer</button>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    const el=document.getElementById('ring-anim');
+    if(el) el.style.strokeDashoffset=offset;
+  }, 100);
+}
+
+function restart(){
+  cur=0; answers=Array(Q.length).fill(null); submitted=Array(Q.length).fill(false); score=0; done=false; render();
+}
+
+render();
+</script>
+</body>
+</html>
